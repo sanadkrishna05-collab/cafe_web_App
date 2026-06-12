@@ -1185,6 +1185,9 @@
             .hero h1 {
                 font-size: 4rem;
             }
+            .nav-menu {
+                display: none !important;
+            }
         }
 
         @media (max-width: 768px) {
@@ -1234,6 +1237,12 @@
             <a href="#" class="logo">
                 <i class="fa-solid fa-fire-flame-curved"></i> CRIMSON<span>BITE</span>
             </a>
+            <ul class="nav-menu" style="display: flex; gap: 25px; list-style: none; align-items: center; margin-left: auto; margin-right: 25px;">
+                <li><a href="index.html" style="color: var(--gold); text-decoration: none; font-weight: 600; font-size: 0.95rem;">Menu</a></li>
+                <li><a href="booking.html" style="color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: color var(--transition-speed);" onmouseover="this.style.color='var(--text-main)'" onmouseout="this.style.color='var(--text-muted)'">Bookings</a></li>
+                <li><a href="login.html" style="color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: color var(--transition-speed);" onmouseover="this.style.color='var(--text-main)'" onmouseout="this.style.color='var(--text-muted)'">Login</a></li>
+                <li><a href="admin.html" style="color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: color var(--transition-speed);" onmouseover="this.style.color='var(--text-main)'" onmouseout="this.style.color='var(--text-muted)'">Admin</a></li>
+            </ul>
             <div class="nav-actions">
                 <button class="cart-btn-header" onclick="toggleCart()">
                     <i class="fa-solid fa-bag-shopping"></i>
@@ -1661,11 +1670,33 @@
 
         // --- RENDER MENU GRID ---
         function renderAllMenuGrids() {
-            renderGrid("wraps-grid", WRAPS_DATA);
-            renderGrid("sandwiches-grid", SANDWICHES_DATA);
-            renderGrid("plates-grid", PLATES_DATA);
-            renderGrid("combos-grid", COMBOS_DATA);
-            renderGrid("fries-grid", FRIES_DATA);
+            // Load from localStorage or fall back to default arrays
+            let menuItems = [];
+            const storedMenu = localStorage.getItem('cafe_aroma_menu_items');
+            if (storedMenu) {
+                try {
+                    menuItems = JSON.parse(storedMenu);
+                } catch (e) {
+                    menuItems = [];
+                }
+            }
+
+            if (menuItems.length === 0) {
+                menuItems = [
+                    ...WRAPS_DATA.map(i => ({...i, category: 'wraps'})),
+                    ...SANDWICHES_DATA.map(i => ({...i, category: 'sandwiches'})),
+                    ...PLATES_DATA.map(i => ({...i, category: 'plates'})),
+                    ...COMBOS_DATA.map(i => ({...i, category: 'combos'})),
+                    ...FRIES_DATA.map(i => ({...i, category: 'fries'}))
+                ];
+                localStorage.setItem('cafe_aroma_menu_items', JSON.stringify(menuItems));
+            }
+
+            renderGrid("wraps-grid", menuItems.filter(i => i.category === 'wraps'));
+            renderGrid("sandwiches-grid", menuItems.filter(i => i.category === 'sandwiches'));
+            renderGrid("plates-grid", menuItems.filter(i => i.category === 'plates'));
+            renderGrid("combos-grid", menuItems.filter(i => i.category === 'combos'));
+            renderGrid("fries-grid", menuItems.filter(i => i.category === 'fries'));
         }
 
         function renderGrid(containerId, items) {
@@ -1748,27 +1779,30 @@
 
         // --- ADD TO CART HANDLER ---
         function handleAddToCart(itemId) {
-            // Find item in local data arrays
+            // Find item in local storage menu items
             let item = null;
-            let category = '';
 
-            const datasets = [
-                { data: WRAPS_DATA, cat: 'wraps' },
-                { data: SANDWICHES_DATA, cat: 'sandwiches' },
-                { data: PLATES_DATA, cat: 'plates' },
-                { data: COMBOS_DATA, cat: 'combos' },
-                { data: FRIES_DATA, cat: 'fries' }
-            ];
-
-            for (const set of datasets) {
-                const found = set.data.find(i => i.id === itemId);
-                if (found) {
-                    item = found;
-                    category = set.cat;
-                    break;
+            let menuItems = [];
+            const storedMenu = localStorage.getItem('cafe_aroma_menu_items');
+            if (storedMenu) {
+                try {
+                    menuItems = JSON.parse(storedMenu);
+                } catch (e) {
+                    menuItems = [];
                 }
             }
 
+            if (menuItems.length === 0) {
+                menuItems = [
+                    ...WRAPS_DATA.map(i => ({...i, category: 'wraps'})),
+                    ...SANDWICHES_DATA.map(i => ({...i, category: 'sandwiches'})),
+                    ...PLATES_DATA.map(i => ({...i, category: 'plates'})),
+                    ...COMBOS_DATA.map(i => ({...i, category: 'combos'})),
+                    ...FRIES_DATA.map(i => ({...i, category: 'fries'}))
+                ];
+            }
+
+            item = menuItems.find(i => i.id === itemId);
             if (!item) return;
 
             let finalName = item.name;

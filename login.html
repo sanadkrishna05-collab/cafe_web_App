@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafe Aroma | Sign In</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* DESIGN TOKENS & DESIGN SYSTEM */
+        :root {
+            --espresso: #2b1d14;         /* Rich Dark Espresso */
+            --espresso-light: #4a3728;   /* Medium Warm Roast */
+            --espresso-glow: rgba(43, 29, 20, 0.15);
+            --latte: #c2b2a2;            /* Creamy Milk Beige */
+            --cream: #faf7f2;            /* Latte Foam Off-White */
+            --cream-card: #ffffff;       /* Pure White for fields */
+            --caramel: #8b6e58;          /* Warm Accent Caramel */
+            --gold: #dfb15b;             /* Creamy Honey Gold */
+            --gold-light: #f5eedf;
+            --text-main: #2b1d14;        /* Primary body text */
+            --text-muted: #786659;       /* Secondary/Muted text */
+            --border-color: #e6dfd5;     /* Soft warm borders */
+            --border-focus: #8b6e58;     /* Focus border */
+            --shadow-premium: 0 15px 35px rgba(43, 29, 20, 0.08);
+            --shadow-focus: 0 0 0 4px rgba(139, 110, 88, 0.15);
+            --font-headings: 'Playfair Display', serif;
+            --font-body: 'Poppins', sans-serif;
+            --transition-speed: 0.3s;
+            --border-radius-sm: 8px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--cream);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        /* SPLIT SCREEN CONTAINER */
+        .container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            background-color: var(--cream);
+        }
+
+        /* LEFT SIDE - VISUAL BANNER (DESKTOP) */
+        .left-panel {
+            flex: 1.2;
+            position: relative;
+            background: linear-gradient(to right, rgba(43, 29, 20, 0.5) 0%, rgba(43, 29, 20, 0.85) 100%), 
+                        url('login_coffee_bg.png') no-repeat center center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px;
+            color: #ffffff;
+            transition: all var(--transition-speed);
+        }
+
+        .left-panel-content {
+            max-width: 500px;
+            z-index: 2;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .left-badge {
+            background-color: rgba(223, 177, 91, 0.2);
+            border: 1px solid var(--gold);
+            color: var(--gold-light);
+            padding: 6px 15px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 25px;
+        }
+
+        .left-panel h1 {
+            font-family: var(--font-headings);
+            font-size: 4rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .left-panel h1 span {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .left-panel p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 300;
+        }
+
+        .left-decorations {
+            position: absolute;
+            bottom: 40px;
+            left: 80px;
+            z-index: 2;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .left-decorations span {
+            width: 50px;
+            height: 1px;
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* RIGHT SIDE - FORM CONTAINER */
+        .right-panel {
+            width: 500px;
+            background-color: var(--cream-card);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px 50px;
+            position: relative;
+            box-shadow: -10px 0 35px rgba(43, 29, 20, 0.05);
+            z-index: 10;
+            overflow-y: auto;
+        }
+
+        /* BACK TO MENU LINK */
+        .back-home {
+            position: absolute;
+            top: 40px;
+            right: 50px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all var(--transition-speed);
+            padding: 8px 16px;
+            border-radius: var(--border-radius-sm);
+            background-color: var(--cream);
+            border: 1px solid var(--border-color);
+        }
+
+        .back-home:hover {
+            color: var(--espresso);
+            background-color: var(--gold-light);
+            border-color: var(--gold);
+            transform: translateX(-2px);
+        }
+
+        /* LOGO HEADER */
+        .logo-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-icon-container {
+            width: 70px;
+            height: 70px;
+            background-color: var(--cream);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 15px auto;
+            position: relative;
+            box-shadow: var(--shadow-premium);
+            transition: all var(--transition-speed);
+        }
+
+        .logo-header:hover .logo-icon-container {
+            border-color: var(--gold);
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(139, 110, 88, 0.15);
+        }
+
+        .logo-icon-container i {
+            font-size: 2rem;
+            color: var(--espresso);
+            filter: drop-shadow(0 2px 4px rgba(43, 29, 20, 0.1));
+        }
+
+        /* STEAM ANIMATION */
+        .steam-line {
+            position: absolute;
+            background-color: rgba(139, 110, 88, 0.3);
+            width: 2px;
+            height: 10px;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .steam-1 { top: 12px; left: 32px; animation: steam 2s infinite 0.2s; }
+        .steam-2 { top: 10px; left: 35px; animation: steam 2s infinite 0.6s; }
+        .steam-3 { top: 12px; left: 38px; animation: steam 2s infinite 1s; }
+
+        @keyframes steam {
+            0% { transform: translateY(0) scaleX(1); opacity: 0; }
+            40% { opacity: 0.6; }
+            100% { transform: translateY(-12px) scaleX(1.5); opacity: 0; }
+        }
+
+        .logo-header h2 {
+            font-family: var(--font-headings);
+            font-size: 2.4rem;
+            color: var(--espresso);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-header h2 span {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .logo-header p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        /* FORM CONTROLS */
+        .form-group {
+            position: relative;
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i.prefix-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1rem;
+            transition: color var(--transition-speed);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 20px 14px 48px;
+            border-radius: var(--border-radius-md);
+            border: 1px solid var(--border-color);
+            background-color: var(--cream);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all var(--transition-speed);
+        }
+
+        .form-input:focus {
+            background-color: var(--cream-card);
+            border-color: var(--border-focus);
+            box-shadow: var(--shadow-focus);
+        }
+
+        .form-input:focus + i.prefix-icon {
+            color: var(--espresso);
+        }
+
+        /* PASSWORD TOGGLER */
+        .password-toggle {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color var(--transition-speed);
+        }
+
+        .password-toggle:hover {
+            color: var(--espresso);
+        }
+
+        /* REMEMBER & FORGOT WRAPPER */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            font-size: 0.85rem;
+        }
+
+        /* CUSTOM CHECKBOX */
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            color: var(--text-muted);
+            padding-left: 28px;
+            font-weight: 500;
+        }
+
+        .checkbox-container input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+        .checkmark {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            height: 18px;
+            width: 18px;
+            background-color: var(--cream);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            transition: all var(--transition-speed);
+        }
+
+        .checkbox-container:hover input ~ .checkmark {
+            border-color: var(--caramel);
+        }
+
+        .checkbox-container input:checked ~ .checkmark {
+            background-color: var(--espresso);
+            border-color: var(--espresso);
+        }
+
+        .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+        }
+
+        .checkbox-container input:checked ~ .checkmark:after {
+            display: block;
+        }
+
+        .checkbox-container .checkmark:after {
+            left: 6px;
+            top: 2px;
+            width: 4px;
+            height: 8px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .checkbox-container input:focus ~ .checkmark {
+            box-shadow: var(--shadow-focus);
+            border-color: var(--border-focus);
+        }
+
+        .forgot-password {
+            color: var(--caramel);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color var(--transition-speed);
+        }
+
+        .forgot-password:hover {
+            color: var(--espresso);
+            text-decoration: underline;
+        }
+
+        /* LOGIN BUTTON */
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--espresso), var(--espresso-light));
+            color: #ffffff;
+            border: none;
+            padding: 15px;
+            border-radius: var(--border-radius-md);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(43, 29, 20, 0.15);
+            transition: all var(--transition-speed) ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(43, 29, 20, 0.25);
+            background: linear-gradient(135deg, var(--espresso-light), var(--espresso));
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        /* SOCIAL SEPARATOR */
+        .social-separator {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 30px 0;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .social-separator::before,
+        .social-separator::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .social-separator:not(:empty)::before {
+            margin-right: 15px;
+        }
+
+        .social-separator:not(:empty)::after {
+            margin-left: 15px;
+        }
+
+        /* SOCIAL BUTTONS */
+        .social-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .social-btn {
+            background-color: var(--cream);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: var(--border-radius-md);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all var(--transition-speed);
+        }
+
+        .social-btn:hover {
+            background-color: #ffffff;
+            border-color: var(--caramel);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-premium);
+        }
+
+        .social-btn i {
+            font-size: 1.05rem;
+        }
+
+        .social-btn.google i {
+            color: #ea4335;
+        }
+
+        .social-btn.apple i {
+            color: #000000;
+        }
+
+        /* SIGN UP FOOTER */
+        .signup-footer {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+
+        .signup-footer a {
+            color: var(--espresso);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color var(--transition-speed);
+        }
+
+        .signup-footer a:hover {
+            color: var(--gold);
+            text-decoration: underline;
+        }
+
+        /* TOAST NOTIFICATION */
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--espresso);
+            color: var(--cream);
+            border-left: 4px solid var(--gold);
+            padding: 15px 25px;
+            border-radius: var(--border-radius-sm);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .toast-notification.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-notification i {
+            color: var(--gold);
+            font-size: 1.1rem;
+        }
+
+        /* SPINNER ON BUTTON */
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s ease infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* RESPONSIVENESS MEDIA QUERIES */
+        @media (max-width: 991px) {
+            .left-panel {
+                display: none;
+            }
+            .right-panel {
+                width: 100%;
+                max-width: 550px;
+                height: auto;
+                min-height: 100vh;
+                margin: 0 auto;
+                box-shadow: none;
+            }
+            body {
+                background-color: var(--cream-card);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .right-panel {
+                padding: 40px 25px;
+            }
+            .logo-header h2 {
+                font-size: 2.1rem;
+            }
+            .form-options {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .back-home {
+                top: 20px;
+                right: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- LEFT PANEL - VISUAL BANNER -->
+        <div class="left-panel">
+            <div class="left-panel-content">
+                <span class="left-badge">Premium Coffee House</span>
+                <h1>Crafted <span>Flavor</span>, Cozy <span>Spaces</span>.</h1>
+                <p>Welcome to Cafe Aroma. Step inside to manage your orders, check reservations, and unlock your exclusive membership privileges.</p>
+            </div>
+            <div class="left-decorations">
+                <span></span> Est. 2026 Cafe Aroma Inc.
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL - LOGIN CARD -->
+        <div class="right-panel">
+            <!-- Back to Menu Button -->
+            <a href="index.html" class="back-home">
+                <i class="fa-solid fa-arrow-left"></i> Menu
+            </a>
+
+            <!-- Logo Header -->
+            <div class="logo-header">
+                <div class="logo-icon-container">
+                    <span class="steam-line steam-1"></span>
+                    <span class="steam-line steam-2"></span>
+                    <span class="steam-line steam-3"></span>
+                    <i class="fa-solid fa-mug-hot"></i>
+                </div>
+                <h2>Cafe<span>Aroma</span></h2>
+                <p>Please enter your credentials to log in.</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLoginSubmit(event)">
+                <!-- Username/Email -->
+                <div class="form-group">
+                    <label for="user-email">Email or Username</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="user-email" class="form-input" placeholder="e.g. coffee_lover@gmail.com" required autocomplete="username">
+                        <i class="fa-regular fa-envelope prefix-icon"></i>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="user-password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="user-password" class="form-input" placeholder="Enter password" required autocomplete="current-password">
+                        <i class="fa-solid fa-lock prefix-icon"></i>
+                        <button type="button" class="password-toggle" onclick="togglePasswordVisibility()" id="password-toggle-btn">
+                            <i class="fa-regular fa-eye" id="password-toggle-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="form-options">
+                    <label class="checkbox-container">Remember Me
+                        <input type="checkbox" id="user-remember">
+                        <span class="checkmark"></span>
+                    </label>
+                    <a href="#" class="forgot-password" onclick="triggerForgotPassword(event)">Forgot Password?</a>
+                </div>
+
+                <!-- Sign In Button -->
+                <button type="submit" class="login-btn" id="login-submit-btn">
+                    <span>Sign In</span>
+                </button>
+
+                <!-- Social Sign Separator -->
+                <div class="social-separator">Or continue with</div>
+
+                <!-- Social Grid -->
+                <div class="social-grid">
+                    <button type="button" class="social-btn google" onclick="triggerSocialLogin('Google')">
+                        <i class="fa-brands fa-google"></i> Google
+                    </button>
+                    <button type="button" class="social-btn apple" onclick="triggerSocialLogin('Apple')">
+                        <i class="fa-brands fa-apple"></i> Apple
+                    </button>
+                </div>
+
+                <!-- Sign Up Footer -->
+                <div class="signup-footer">
+                    Don't have an account? <a href="#" onclick="triggerSignUp(event)">Register Now</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-notification" id="toast">
+        <i class="fa-solid fa-circle-check" id="toast-icon"></i>
+        <span id="toast-message">Logged in successfully!</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- PASSWORD VISIBILITY TOGGLER ---
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('user-password');
+            const toggleIcon = document.getElementById('password-toggle-icon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // --- MOCK LOGIN FORM SUBMISSION ---
+        function handleLoginSubmit(event) {
+            event.preventDefault();
+
+            const emailInput = document.getElementById('user-email').value.trim();
+            const passwordInput = document.getElementById('user-password').value;
+            const rememberMe = document.getElementById('user-remember').checked;
+            const submitBtn = document.getElementById('login-submit-btn');
+
+            // Set button to loading state
+            submitBtn.disabled = true;
+            const originalContent = submitBtn.innerHTML;
+            submitBtn.innerHTML = `<span class="spinner"></span> <span>Securing Session...</span>`;
+
+            // Simulate server network latency of 1.5 seconds
+            setTimeout(() => {
+                // If it is standard admin test or user credentials
+                if (emailInput.toLowerCase() === 'admin' && passwordInput === 'admin') {
+                    // Set admin logged state in localStorage
+                    localStorage.setItem('cafe_admin_logged', 'true');
+                    showToast('Admin authenticated! Redirecting to Dashboard...', 'fa-shield-halved');
+                    setTimeout(() => {
+                        window.location.href = 'admin.html';
+                    }, 1500);
+                    return;
+                }
+
+                // Normal user mock login
+                localStorage.setItem('cafe_user_logged', 'true');
+                localStorage.setItem('cafe_user_email', emailInput);
+                if (rememberMe) {
+                    localStorage.setItem('cafe_remember_user', 'true');
+                }
+
+                showToast('Welcome back to Cafe Aroma!', 'fa-circle-check');
+                
+                // Redirect back to menu index page after successful authentication
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+
+            }, 1500);
+        }
+
+        // --- SHOW TOAST MESSAGE ---
+        function showToast(message, iconClass = 'fa-circle-check') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastIcon.className = `fa-solid ${iconClass}`;
+            toastMsg.innerText = message;
+            
+            toast.classList.add('active');
+
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        // --- FORGOT PASSWORD MOCK ACTION ---
+        function triggerForgotPassword(event) {
+            event.preventDefault();
+            const emailInput = document.getElementById('user-email').value.trim();
+            
+            if (emailInput === "") {
+                showToast("Please enter your email address first.", "fa-circle-info");
+            } else {
+                showToast(`Password reset link sent to: ${emailInput}`, "fa-paper-plane");
+            }
+        }
+
+        // --- SIGN UP MOCK ACTION ---
+        function triggerSignUp(event) {
+            event.preventDefault();
+            showToast("Registration forms are opening soon!", "fa-id-card");
+        }
+
+        // --- SOCIAL SIGN IN ---
+        function triggerSocialLogin(platform) {
+            showToast(`Connecting with your ${platform} profile...`, "fa-spinner");
+        }
+    </script>
+</body>
+</html>

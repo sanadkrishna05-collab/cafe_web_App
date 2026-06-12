@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafe Aroma | Admin Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* DESIGN TOKENS */
+        :root {
+            --espresso: #2b1d14;         /* Rich Dark Espresso */
+            --espresso-light: #4a3728;   /* Medium Warm Roast */
+            --espresso-glow: rgba(43, 29, 20, 0.15);
+            --latte: #c2b2a2;            /* Creamy Milk Beige */
+            --cream: #faf7f2;            /* Latte Foam Off-White */
+            --cream-card: #ffffff;       /* Pure White for card elements */
+            --caramel: #8b6e58;          /* Warm Accent Caramel */
+            --gold: #dfb15b;             /* Creamy Honey Gold */
+            --gold-light: #f5eedf;
+            --text-main: #2b1d14;        /* Primary body text */
+            --text-muted: #786659;       /* Secondary text */
+            --border-color: #e6dfd5;     /* Soft warm borders */
+            --border-focus: #8b6e58;
+            --shadow-premium: 0 15px 35px rgba(43, 29, 20, 0.08);
+            --shadow-focus: 0 0 0 4px rgba(139, 110, 88, 0.15);
+            --font-headings: 'Playfair Display', serif;
+            --font-body: 'Poppins', sans-serif;
+            --transition-speed: 0.3s;
+            --border-radius-sm: 8px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--cream);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* LAYOUT CONTAINER */
+        .admin-container {
+            display: flex;
+            width: 100vw;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background-color: var(--espresso);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            padding: 30px 20px;
+            transition: all var(--transition-speed);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff;
+            font-family: var(--font-headings);
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            padding-left: 10px;
+        }
+
+        .sidebar-brand span {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .sidebar-brand i {
+            color: var(--gold);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255, 255, 255, 0.75);
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: var(--border-radius-sm);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all var(--transition-speed);
+            cursor: pointer;
+        }
+
+        .sidebar-link:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-link.active {
+            background-color: var(--gold);
+            color: var(--espresso);
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(223, 177, 91, 0.2);
+        }
+
+        .sidebar-link i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+        }
+
+        /* MAIN CONTENT AREA */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .main-header h1 {
+            font-family: var(--font-headings);
+            font-size: 2.5rem;
+            color: var(--espresso);
+            font-weight: 700;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--gold);
+            color: var(--espresso);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: 2px solid var(--border-color);
+        }
+
+        /* STATS CARDS GRID */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background-color: var(--cream-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-premium);
+            transition: transform var(--transition-speed);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-info h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-info p {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--espresso);
+            font-family: var(--font-headings);
+            line-height: 1;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background-color: var(--cream);
+            color: var(--caramel);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.4rem;
+            border: 1px solid var(--border-color);
+        }
+
+        /* SECTION CONTENTS (TABS) */
+        .dashboard-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .dashboard-section.active {
+            display: block;
+        }
+
+        /* CARDS & PANELS */
+        .panel {
+            background-color: var(--cream-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            padding: 30px;
+            box-shadow: var(--shadow-premium);
+            margin-bottom: 30px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h2 {
+            font-family: var(--font-headings);
+            font-size: 1.8rem;
+            color: var(--espresso);
+        }
+
+        /* SEARCH BAR FOR MANAGER */
+        .search-box {
+            position: relative;
+            max-width: 300px;
+            width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px 10px 38px;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color);
+            background-color: var(--cream);
+            color: var(--text-main);
+            outline: none;
+            font-size: 0.85rem;
+            transition: all var(--transition-speed);
+        }
+
+        .search-input:focus {
+            border-color: var(--border-focus);
+            background-color: var(--cream-card);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* TABLES */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: var(--espresso);
+            color: #ffffff;
+            font-weight: 600;
+            padding: 12px 18px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        th:first-child {
+            border-top-left-radius: var(--border-radius-sm);
+            border-bottom-left-radius: var(--border-radius-sm);
+        }
+
+        th:last-child {
+            border-top-right-radius: var(--border-radius-sm);
+            border-bottom-right-radius: var(--border-radius-sm);
+        }
+
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: var(--cream);
+        }
+
+        /* ACTIONS BUTTONS */
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            font-size: 1rem;
+            transition: color var(--transition-speed);
+            border-radius: 4px;
+        }
+
+        .action-btn.delete {
+            color: #d9534f;
+        }
+
+        .action-btn.delete:hover {
+            color: #c9302c;
+            background-color: rgba(217, 83, 79, 0.08);
+        }
+
+        .action-btn.edit {
+            color: var(--caramel);
+            margin-right: 5px;
+        }
+
+        .action-btn.edit:hover {
+            color: var(--espresso);
+            background-color: rgba(139, 110, 88, 0.08);
+        }
+
+        /* BADGES */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge.category {
+            background-color: var(--gold-light);
+            color: var(--caramel);
+            border: 1px solid var(--border-color);
+        }
+
+        .badge.special {
+            background-color: rgba(43, 29, 20, 0.08);
+            color: var(--espresso);
+            border: 1px solid var(--border-color);
+        }
+
+        /* EMPTY MESSAGE */
+        .empty-table-msg {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .empty-table-msg i {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 15px;
+            color: var(--border-color);
+        }
+
+        /* BUTTONS */
+        .btn-add {
+            background-color: var(--espresso);
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--border-radius-sm);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(43, 29, 20, 0.15);
+            transition: all var(--transition-speed);
+        }
+
+        .btn-add:hover {
+            background-color: var(--espresso-light);
+            transform: translateY(-1px);
+        }
+
+        /* DRAWER MODAL FOR ADDING ITEMS */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-speed);
+        }
+
+        .drawer-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 100%;
+            max-width: 450px;
+            height: 100%;
+            background-color: var(--cream-card);
+            border-left: 1px solid var(--border-color);
+            z-index: 1001;
+            padding: 40px 30px;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .drawer-overlay.active .drawer {
+            right: 0;
+        }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .drawer-header h3 {
+            font-family: var(--font-headings);
+            font-size: 1.8rem;
+            color: var(--espresso);
+        }
+
+        .close-drawer-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color var(--transition-speed);
+        }
+
+        .close-drawer-btn:hover {
+            color: #d9534f;
+        }
+
+        .drawer-form {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color);
+            background-color: var(--cream);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            outline: none;
+            transition: all var(--transition-speed);
+        }
+
+        .form-input:focus {
+            border-color: var(--border-focus);
+            background-color: var(--cream-card);
+            box-shadow: var(--shadow-focus);
+        }
+
+        .form-help-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .form-actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-submit {
+            flex-grow: 1;
+            background-color: var(--espresso);
+            color: #ffffff;
+            border: none;
+            padding: 14px;
+            border-radius: var(--border-radius-sm);
+            font-family: var(--font-body);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+        }
+
+        .btn-submit:hover {
+            background-color: var(--espresso-light);
+        }
+
+        .btn-cancel {
+            background-color: var(--cream);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 14px 20px;
+            border-radius: var(--border-radius-sm);
+            font-family: var(--font-body);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+        }
+
+        .btn-cancel:hover {
+            background-color: var(--gold-light);
+            color: var(--espresso);
+            border-color: var(--gold);
+        }
+
+        /* TOAST */
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--espresso);
+            color: var(--cream);
+            border-left: 4px solid var(--gold);
+            padding: 15px 25px;
+            border-radius: var(--border-radius-sm);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .toast-notification.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-notification i {
+            color: var(--gold);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* RESPONSIVENESS */
+        @media (max-width: 991px) {
+            .sidebar {
+                width: 70px;
+                padding: 30px 10px;
+                align-items: center;
+            }
+            .sidebar-brand span, .sidebar-link span {
+                display: none;
+            }
+            .sidebar-brand {
+                padding-left: 0;
+                justify-content: center;
+            }
+            .sidebar-link {
+                justify-content: center;
+                padding: 12px;
+            }
+            .main-content {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <a href="index.html" class="sidebar-brand">
+                <i class="fa-solid fa-mug-hot"></i> <span>Cafe<span>Aroma</span></span>
+            </a>
+            <ul class="sidebar-menu">
+                <li>
+                    <a class="sidebar-link active" onclick="switchTab('overview', this)">
+                        <i class="fa-solid fa-chart-line"></i> <span>Overview</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link" onclick="switchTab('bookings', this)">
+                        <i class="fa-regular fa-calendar-days"></i> <span>Bookings</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="sidebar-link" onclick="switchTab('menu', this)">
+                        <i class="fa-solid fa-utensils"></i> <span>Menu Items</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <a class="sidebar-link" onclick="handleLogout()" style="color: #ea4335;">
+                    <i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN PANEL -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="main-header">
+                <div>
+                    <h1>Portal Administration</h1>
+                    <p style="font-size:0.85rem; color:var(--text-muted);">Manage Cafe Aroma bookings and menu items.</p>
+                </div>
+                <div class="admin-profile">
+                    <span id="date-display" style="color: var(--text-muted); font-size: 0.8rem; margin-right: 10px;">Friday, June 12</span>
+                    <div class="admin-avatar">A</div>
+                    <span>Administrator</span>
+                </div>
+            </div>
+
+            <!-- STATS CARDS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Bookings</h3>
+                        <p id="stat-total-bookings">0</p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fa-regular fa-calendar-check"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Guests Reserved</h3>
+                        <p id="stat-total-guests">0</p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Menu Catalog</h3>
+                        <p id="stat-menu-count">0</p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-pizza-slice"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Peak Hour</h3>
+                        <p id="stat-peak-hour">N/A</p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fa-regular fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 1: OVERVIEW -->
+            <section id="tab-overview" class="dashboard-section active">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Recent Reservations</h2>
+                        <button class="sidebar-link" style="padding: 5px 12px; background: var(--cream); border: 1px solid var(--border-color); color: var(--espresso); border-radius: var(--border-radius-sm);" onclick="document.querySelectorAll('.sidebar-link')[1].click()">View All</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="recent-bookings-table">
+                            <thead>
+                                <tr>
+                                    <th>Ref ID</th>
+                                    <th>Name</th>
+                                    <th>Date</th>
+                                    <th>Time Slot</th>
+                                    <th>Guests</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-bookings-list">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: BOOKINGS TABLE -->
+            <section id="tab-bookings" class="dashboard-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Reservations List</h2>
+                        <div class="search-box">
+                            <input type="text" id="booking-search" class="search-input" placeholder="Search customer name..." onkeyup="filterBookingsTable()">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="all-bookings-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer Name</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>Date</th>
+                                    <th>Time Slot</th>
+                                    <th>Guests</th>
+                                    <th>Special Requests</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="all-bookings-list">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: MENU ITEMS MANAGER -->
+            <section id="tab-menu" class="dashboard-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Menu Catalog Manager</h2>
+                        <button class="btn-add" onclick="openMenuFormDrawer()">
+                            <i class="fa-solid fa-plus"></i> Add Menu Item
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Item Name</th>
+                                    <th>Category</th>
+                                    <th>Price / Options</th>
+                                    <th>Badge</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="menu-items-list">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- DRAWER FOR ADDING/EDITING MENU ITEMS -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeMenuFormDrawer()">
+        <div class="drawer" id="menuFormDrawer" onclick="event.stopPropagation()">
+            <div class="drawer-header">
+                <h3 id="drawer-title">Add Menu Item</h3>
+                <button class="close-drawer-btn" onclick="closeMenuFormDrawer()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form class="drawer-form" id="menu-item-form" onsubmit="handleMenuFormSubmit(event)">
+                <input type="hidden" id="form-item-id">
+                
+                <div class="form-group">
+                    <label for="item-name">Item Name</label>
+                    <input type="text" id="item-name" class="form-input" placeholder="e.g. Mocha Latte" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="item-category">Category</label>
+                    <select id="item-category" class="form-input" required>
+                        <option value="" disabled selected>Select Category</option>
+                        <option value="wraps">Signature Wraps</option>
+                        <option value="sandwiches">Club Sandwiches</option>
+                        <option value="plates">Zinger Plates</option>
+                        <option value="combos">Combos</option>
+                        <option value="fries">French Fries</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="item-price-type">Pricing Type</label>
+                    <select id="item-price-type" class="form-input" onchange="togglePricingFields()" required>
+                        <option value="fixed">Fixed Price</option>
+                        <option value="options">Multiple Variations (e.g. Regular/Zinger)</option>
+                    </select>
+                </div>
+
+                <!-- Fixed Price Input -->
+                <div class="form-group" id="group-fixed-price">
+                    <label for="item-price">Price (₹)</label>
+                    <input type="number" id="item-price" class="form-input" placeholder="e.g. 150" min="0">
+                </div>
+
+                <!-- Multiple Variations Input -->
+                <div class="form-group" id="group-variations-price" style="display: none;">
+                    <label for="item-variations">Variations & Prices</label>
+                    <input type="text" id="item-variations" class="form-input" placeholder="Regular:130, Zinger:150">
+                    <p class="form-help-text">Enter in format: Option1:Price1, Option2:Price2 (comma separated).</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="item-badge">Badge (Optional)</label>
+                    <input type="text" id="item-badge" class="form-input" placeholder="e.g. Best Seller, Chef's Special">
+                </div>
+
+                <div class="form-group">
+                    <label for="item-image">Image URL</label>
+                    <input type="url" id="item-image" class="form-input" placeholder="https://images.unsplash.com/...">
+                    <p class="form-help-text">Leave blank to assign a beautiful default coffee graphic.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="item-desc">Description</label>
+                    <textarea id="item-desc" class="form-input" rows="3" placeholder="Describe the delicious taste..." required></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeMenuFormDrawer()">Cancel</button>
+                    <button type="submit" class="btn-submit" id="form-submit-btn">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-notification" id="toast">
+        <i class="fa-solid fa-circle-check" id="toast-icon"></i>
+        <span id="toast-message">Action completed successfully!</span>
+    </div>
+
+    <!-- JAVASCRIPT STATE LOGIC -->
+    <script>
+        // Check Authentication on Page Load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if admin is logged in
+            const isAdmin = localStorage.getItem('cafe_admin_logged');
+            if (isAdmin !== 'true') {
+                alert("Access Denied. Please log in as Admin first.");
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Set current date in top bar
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date-display').innerText = new Date().toLocaleDateString('en-US', options);
+
+            // Pre-seed local storage menu database if empty
+            initializeMenuDataStore();
+
+            // Load and Renders
+            refreshAllData();
+        });
+
+        // --- PRE-SEED DATASTORE ---
+        // Seed default menu from hardcoded index.html data if localStorage doesn't have it
+        function initializeMenuDataStore() {
+            const wraps = [
+                { id: "wrap_classic", name: "Classic Wrap", description: "Warm, soft flour tortilla loaded with fresh crunchy veggies and rich creamy dressing.", badge: "Popular", image: "https://images.unsplash.com/photo-1626700051175-6518c4793f4f?auto=format&fit=crop&w=600&q=80", options: [{ name: "Regular", price: 130 }, { name: "Zinger", price: 150 }], defaultOpt: 1, category: "wraps" },
+                { id: "wrap_classic_cheese", name: "Classic Cheese Wrap", description: "Our classic wrap loaded with melted double cheddar slices for a rich cheesy finish.", badge: "Cheesy", image: "https://images.unsplash.com/photo-1509722747041-616f39b57569?auto=format&fit=crop&w=600&q=80", options: [{ name: "Regular", price: 150 }, { name: "Zinger", price: 170 }], defaultOpt: 1, category: "wraps" },
+                { id: "wrap_royal", name: "Royal Wrap", description: "Juicy premium tender chicken breast pieces strips wrapped in chef's royal special glaze.", badge: "Signature", image: "https://images.unsplash.com/photo-1610192244261-3f33de3f55e4?auto=format&fit=crop&w=600&q=80", options: [{ name: "Regular", price: 160 }, { name: "Zinger", price: 190 }], defaultOpt: 1, category: "wraps" },
+                { id: "wrap_royal_cheese", name: "Royal Cheese Wrap", description: "The premium royal wrap finished with dynamic layers of delicious melted Swiss cheese.", badge: "Royal Special", image: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=600&q=80", options: [{ name: "Regular", price: 180 }, { name: "Zinger", price: 210 }], defaultOpt: 1, category: "wraps" }
+            ];
+
+            const sandwiches = [
+                { id: "sandwich_nuggets", name: "Nuggets Club Sandwich", description: "Crispy chicken nuggets club sandwich layered with fresh lettuce, tomatoes, and mayonnaise.", badge: "Crispy", image: "https://images.unsplash.com/photo-1567234669003-dce7a7a88821?auto=format&fit=crop&w=600&q=80", options: [{ name: "Regular", price: 180 }, { name: "Smoked", price: 190 }], defaultOpt: 0, category: "sandwiches" },
+                { id: "sandwich_zinger", name: "Zinger Club Sandwich", description: "Signature zinger chicken breast fillet with crunchy batter, iceberg lettuce, and special club sauce.", badge: "Best Seller", image: "https://images.unsplash.com/photo-1521305916504-4a1121188589?auto=format&fit=crop&w=600&q=80", options: [{ name: "Regular", price: 190 }, { name: "Smoked", price: 200 }], defaultOpt: 0, category: "sandwiches" },
+                { id: "sandwich_sausage", name: "Sausage Club Sandwich", description: "Premium sliced chicken sausages loaded inside double-toasted butter bread slices.", badge: "Must Try", image: "https://images.unsplash.com/photo-1541214113241-21578d2d9b62?auto=format&fit=crop&w=600&q=80", options: [{ name: "Regular", price: 170 }, { name: "Smoked", price: 200 }], defaultOpt: 0, category: "sandwiches" },
+                { id: "sandwich_nuggets_cheese", name: "Nuggets Club Cheese Sandwich", description: "Crispy nuggets club layered with extra gooey melted cheese slices for extra flavor.", badge: "Cheese Lover", image: "https://images.unsplash.com/photo-1539252554452-da37fa1d735b?auto=format&fit=crop&w=600&q=80", options: [{ name: "Regular", price: 200 }, { name: "Smoked", price: 210 }], defaultOpt: 0, category: "sandwiches" },
+                { id: "sandwich_zinger_cheese", name: "Zinger Club Cheese Sandwich", description: "Our signature zinger club sandwich loaded with melted double cheddar slices.", badge: "Super Rich", image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=600&q=80", options: [{ name: "Regular", price: 210 }, { name: "Smoked", price: 220 }], defaultOpt: 0, category: "sandwiches" },
+                { id: "sandwich_sausage_cheese", name: "Sausage Club Cheese Sandwich", description: "Butter toasted double sandwich with juicy sliced sausages and rich melted cheese overlay.", badge: "Deluxe", image: "https://images.unsplash.com/photo-1592417817098-8f3d6eb19675?auto=format&fit=crop&w=600&q=80", options: [{ name: "Regular", price: 190 }, { name: "Smoked", price: 220 }], defaultOpt: 0, category: "sandwiches" }
+            ];
+
+            const plates = [
+                { id: "plate_zinger", name: "Zinger Plate", description: "Feast like a king: 4 Pcs crispy chicken, creamy mayonnaise dip, toasted soft buns, golden fries, and a Pepsi (250ml).", badge: "Mega Deal", image: "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?auto=format&fit=crop&w=600&q=80", price: 320, options: [], category: "plates" }
+            ];
+
+            const combos = [
+                { id: "combo_classic_single", name: "Classic Single Combo", description: "1 Classic Burger, 1 Normal French Fries (Half), and 1 Pepsi.", price: 190, image: "https://images.unsplash.com/photo-1534790566855-4cb788d389ec?auto=format&fit=crop&w=600&q=80", badge: "Single Saver", category: "combos" },
+                { id: "combo_classic_couple", name: "Classic Couple Combo", description: "2 Classic Burgers, 1 Normal French Fries (Full), and 2 Pepsis.", price: 370, image: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=600&q=80", badge: "Couple Deal", category: "combos" },
+                { id: "combo_royal_single", name: "Royal Single Combo", description: "1 Royal Chicken Burger, 1 Masala Fries (Half), and 1 Pepsi.", price: 230, image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80", badge: "Premium Single", category: "combos" },
+                { id: "combo_royal_couple", name: "Royal Couple Combo", description: "2 Royal Chicken Burgers, 1 Masala Fries (Full), and 2 Pepsis.", price: 450, image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=600&q=80", badge: "Premium Couple", category: "combos" },
+                { id: "combo_zinger_single", name: "Zinger Single Combo", description: "1 Zinger Burger, 1 Normal French Fries (Half), and 1 Pepsi.", price: 230, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80", badge: "Spicy Deal", category: "combos" },
+                { id: "combo_zinger_couple", name: "Zinger Couple Combo", description: "2 Zinger Burgers, 1 Normal French Fries (Full), and 2 Pepsis.", price: 450, image: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=600&q=80", badge: "Spicy Couple", category: "combos" },
+                { id: "combo_classic_wrap_single", name: "Classic Wrap Combo", description: "1 Classic Wrap (Zinger), 1 Fries (Half), and 1 Pepsi.", price: 220, image: "https://images.unsplash.com/photo-1626700051175-6518c4793f4f?auto=format&fit=crop&w=600&q=80", badge: "Wrap Combo", category: "combos" },
+                { id: "combo_classic_wrap_couple", name: "Classic Wrap Couple Combo", description: "2 Classic Wraps (Zinger), 1 Fries (Full), and 2 Pepsis.", price: 430, image: "https://images.unsplash.com/photo-1610192244261-3f33de3f55e4?auto=format&fit=crop&w=600&q=80", badge: "Wrap Couple", category: "combos" }
+            ];
+
+            const fries = [
+                { id: "fries_french", name: "French Fries Special", description: "Golden, crispy potatoes served with choice of signature seasoning or cheddar cheese drizzle.", badge: "Crispy Golden", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80", options: [{ name: "Normal", price: 120 }, { name: "Half", price: 65 }, { name: "Masala", price: 130 }, { name: "Cheese", price: 150 }], defaultOpt: 0, category: "fries" }
+            ];
+
+            if (!localStorage.getItem('cafe_aroma_menu_items')) {
+                const combinedMenu = [...wraps, ...sandwiches, ...plates, ...combos, ...fries];
+                localStorage.setItem('cafe_aroma_menu_items', JSON.stringify(combinedMenu));
+            }
+        }
+
+        // --- GLOBAL REFRESH DATA ---
+        function refreshAllData() {
+            const bookings = getBookingsFromStore();
+            const menuItems = getMenuItemsFromStore();
+
+            // Renders
+            renderRecentBookings(bookings);
+            renderAllBookingsTable(bookings);
+            renderMenuItemsTable(menuItems);
+
+            // Compute statistics
+            computeStatistics(bookings, menuItems);
+        }
+
+        // --- LOCAL STORAGE HELPERS ---
+        function getBookingsFromStore() {
+            const stored = localStorage.getItem('cafe_aroma_bookings');
+            if (stored) {
+                try { return JSON.parse(stored); } catch (e) { return []; }
+            }
+            return [];
+        }
+
+        function getMenuItemsFromStore() {
+            const stored = localStorage.getItem('cafe_aroma_menu_items');
+            if (stored) {
+                try { return JSON.parse(stored); } catch (e) { return []; }
+            }
+            return [];
+        }
+
+        function saveMenuItemsToStore(items) {
+            localStorage.setItem('cafe_aroma_menu_items', JSON.stringify(items));
+        }
+
+        function saveBookingsToStore(bookings) {
+            localStorage.setItem('cafe_aroma_bookings', JSON.stringify(bookings));
+        }
+
+        // --- STATS CALCULATION ---
+        function computeStatistics(bookings, menu) {
+            document.getElementById('stat-total-bookings').innerText = bookings.length;
+            document.getElementById('stat-menu-count').innerText = menu.length;
+
+            // Total Guests count
+            let guestsCount = 0;
+            const hourMap = {};
+
+            bookings.forEach(b => {
+                // guests values like "2 Guests", "8+ Guests"
+                const count = parseInt(b.guests);
+                if (!isNaN(count)) guestsCount += count;
+
+                // Time slots frequency map
+                if (b.time) {
+                    const timeKey = b.time.split(' (')[0];
+                    hourMap[timeKey] = (hourMap[timeKey] || 0) + 1;
+                }
+            });
+
+            document.getElementById('stat-total-guests').innerText = guestsCount;
+
+            // Peak hour check
+            let peak = "N/A";
+            let maxCount = 0;
+            for (const hour in hourMap) {
+                if (hourMap[hour] > maxCount) {
+                    maxCount = hourMap[hour];
+                    peak = hour;
+                }
+            }
+            document.getElementById('stat-peak-hour').innerText = peak;
+        }
+
+        // --- TAB SWITCHER ---
+        function switchTab(tabId, el) {
+            // Remove active classes
+            document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+            document.querySelectorAll('.dashboard-section').forEach(sec => sec.classList.remove('active'));
+
+            // Set active
+            el.classList.add('active');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+
+            // Refresh tab specific content if needed
+            refreshAllData();
+        }
+
+        // --- RENDER RECENT BOOKINGS (OVERVIEW) ---
+        function renderRecentBookings(bookings) {
+            const container = document.getElementById('recent-bookings-list');
+            container.innerHTML = "";
+
+            if (bookings.length === 0) {
+                container.innerHTML = `<tr><td colspan="6" class="empty-table-msg"><i class="fa-regular fa-folder-open"></i> No reservations recorded.</td></tr>`;
+                return;
+            }
+
+            // Sort bookings by date descending
+            const sorted = [...bookings].sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+            const recent = sorted.slice(0, 5); // top 5
+
+            recent.forEach(b => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${b.id}</strong></td>
+                    <td>${b.name}</td>
+                    <td>${b.date}</td>
+                    <td>${b.time ? b.time.split(' (')[0] : ''}</td>
+                    <td>${b.guests}</td>
+                    <td><span class="badge category" style="color: green; border-color: rgba(0,128,0,0.15)">Reserved</span></td>
+                `;
+                container.appendChild(tr);
+            });
+        }
+
+        // --- RENDER ALL BOOKINGS TABLE ---
+        function renderAllBookingsTable(bookings) {
+            const container = document.getElementById('all-bookings-list');
+            container.innerHTML = "";
+
+            if (bookings.length === 0) {
+                container.innerHTML = `<tr><td colspan="9" class="empty-table-msg"><i class="fa-regular fa-folder-open"></i> No reservations recorded.</td></tr>`;
+                return;
+            }
+
+            // Render all sorted by date
+            const sorted = [...bookings].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            sorted.forEach(b => {
+                const tr = document.createElement('tr');
+                tr.id = `booking-row-${b.id}`;
+                tr.innerHTML = `
+                    <td><strong>${b.id}</strong></td>
+                    <td>${b.name}</td>
+                    <td>${b.phone}</td>
+                    <td>${b.email}</td>
+                    <td>${b.date}</td>
+                    <td>${b.time ? b.time.split(' (')[0] : ''}</td>
+                    <td>${b.guests}</td>
+                    <td><span class="badge special" style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${b.notes || 'None'}">${b.notes || 'None'}</span></td>
+                    <td>
+                        <button class="action-btn delete" onclick="deleteBooking('${b.id}')" title="Cancel Booking">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                container.appendChild(tr);
+            });
+        }
+
+        // --- DELETE BOOKING ---
+        function deleteBooking(id) {
+            if (confirm(`Are you sure you want to cancel booking ${id}?`)) {
+                let bookings = getBookingsFromStore();
+                bookings = bookings.filter(b => b.id !== id);
+                saveBookingsToStore(bookings);
+                refreshAllData();
+                showNotification("Reservation cancelled successfully!");
+            }
+        }
+
+        // --- BOOKINGS TABLE FILTER ---
+        function filterBookingsTable() {
+            const query = document.getElementById('booking-search').value.toLowerCase().trim();
+            const rows = document.querySelectorAll('#all-bookings-list tr');
+
+            rows.forEach(row => {
+                const cells = row.getElementsByTagName('td');
+                if (cells.length < 2) return; // empty row header
+                
+                const customerName = cells[1].innerText.toLowerCase();
+                const refId = cells[0].innerText.toLowerCase();
+
+                if (customerName.includes(query) || refId.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // --- RENDER MENU ITEMS TABLE ---
+        function renderMenuItemsTable(menu) {
+            const container = document.getElementById('menu-items-list');
+            container.innerHTML = "";
+
+            if (menu.length === 0) {
+                container.innerHTML = `<tr><td colspan="7" class="empty-table-msg"><i class="fa-solid fa-cookie-bite"></i> Menu catalog is empty.</td></tr>`;
+                return;
+            }
+
+            // Categories human names mapping
+            const catMap = {
+                wraps: "Signature Wraps",
+                sandwiches: "Club Sandwiches",
+                plates: "Zinger Plates",
+                combos: "Combos",
+                fries: "French Fries"
+            };
+
+            menu.forEach(item => {
+                // Price formatting: check if it has multiple options
+                let priceText = "";
+                if (item.options && item.options.length > 0) {
+                    priceText = item.options.map(o => `${o.name}: ₹${o.price}`).join('<br>');
+                } else {
+                    priceText = `₹${item.price}`;
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><img src="${item.image || 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=100&q=80'}" alt="${item.name}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color)"></td>
+                    <td><strong>${item.name}</strong></td>
+                    <td><span class="badge category">${catMap[item.category] || item.category}</span></td>
+                    <td style="font-size:0.85rem; line-height: 1.4;">${priceText}</td>
+                    <td>${item.badge ? `<span class="badge special" style="background-color: var(--gold-light); color: var(--caramel);">${item.badge}</span>` : '-'}</td>
+                    <td style="font-size:0.8rem; color:var(--text-muted); max-width: 200px;">${item.description}</td>
+                    <td>
+                        <button class="action-btn edit" onclick="editMenuItem('${item.id}')" title="Edit Item">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                        </button>
+                        <button class="action-btn delete" onclick="deleteMenuItem('${item.id}')" title="Delete Item">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                container.appendChild(tr);
+            });
+        }
+
+        // --- DELETE MENU ITEM ---
+        function deleteMenuItem(id) {
+            if (confirm(`Are you sure you want to remove this item from the menu?`)) {
+                let menu = getMenuItemsFromStore();
+                menu = menu.filter(m => m.id !== id);
+                saveMenuItemsToStore(menu);
+                refreshAllData();
+                showNotification("Menu item deleted successfully!");
+            }
+        }
+
+        // --- MENU FORM DRAWER ACTIONS ---
+        function togglePricingFields() {
+            const priceType = document.getElementById('item-price-type').value;
+            const fixedGroup = document.getElementById('group-fixed-price');
+            const variationGroup = document.getElementById('group-variations-price');
+
+            if (priceType === 'fixed') {
+                fixedGroup.style.display = 'block';
+                variationGroup.style.display = 'none';
+                document.getElementById('item-price').required = true;
+                document.getElementById('item-variations').required = false;
+            } else {
+                fixedGroup.style.display = 'none';
+                variationGroup.style.display = 'block';
+                document.getElementById('item-price').required = false;
+                document.getElementById('item-variations').required = true;
+            }
+        }
+
+        function openMenuFormDrawer() {
+            document.getElementById('menu-item-form').reset();
+            document.getElementById('form-item-id').value = ""; // blank for add
+            document.getElementById('drawer-title').innerText = "Add Menu Item";
+            
+            togglePricingFields();
+            
+            document.getElementById('drawerOverlay').classList.add('active');
+        }
+
+        function closeMenuFormDrawer() {
+            document.getElementById('drawerOverlay').classList.remove('active');
+        }
+
+        // --- EDIT MENU ITEM FILL ---
+        function editMenuItem(id) {
+            const menu = getMenuItemsFromStore();
+            const item = menu.find(m => m.id === id);
+            if (!item) return;
+
+            document.getElementById('drawer-title').innerText = "Edit Menu Item";
+            document.getElementById('form-item-id').value = item.id;
+            document.getElementById('item-name').value = item.name;
+            document.getElementById('item-category').value = item.category;
+            document.getElementById('item-badge').value = item.badge || "";
+            document.getElementById('item-image').value = item.image || "";
+            document.getElementById('item-desc').value = item.description;
+
+            const priceTypeSelect = document.getElementById('item-price-type');
+
+            if (item.options && item.options.length > 0) {
+                priceTypeSelect.value = 'options';
+                // Convert back option array to comma format
+                const varText = item.options.map(o => `${o.name}:${o.price}`).join(', ');
+                document.getElementById('item-variations').value = varText;
+                document.getElementById('item-price').value = "";
+            } else {
+                priceTypeSelect.value = 'fixed';
+                document.getElementById('item-price').value = item.price;
+                document.getElementById('item-variations').value = "";
+            }
+
+            togglePricingFields();
+            document.getElementById('drawerOverlay').classList.add('active');
+        }
+
+        // --- SAVE/SUBMIT MENU ITEM ---
+        function handleMenuFormSubmit(event) {
+            event.preventDefault();
+
+            const itemIdInput = document.getElementById('form-item-id').value;
+            const name = document.getElementById('item-name').value.trim();
+            const category = document.getElementById('item-category').value;
+            const priceType = document.getElementById('item-price-type').value;
+            const badge = document.getElementById('item-badge').value.trim();
+            let image = document.getElementById('item-image').value.trim();
+            const description = document.getElementById('item-desc').value.trim();
+
+            // Set default image if blank
+            if (image === "") {
+                image = "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80"; // latte art
+            }
+
+            let price = 0;
+            let options = [];
+
+            if (priceType === 'fixed') {
+                price = parseInt(document.getElementById('item-price').value);
+            } else {
+                const varInput = document.getElementById('item-variations').value.trim();
+                // Parse "Regular:130, Zinger:150"
+                const parts = varInput.split(',');
+                parts.forEach(part => {
+                    const sub = part.split(':');
+                    if (sub.length === 2) {
+                        const optName = sub[0].trim();
+                        const optPrice = parseInt(sub[1].trim());
+                        if (optName && !isNaN(optPrice)) {
+                            options.push({ name: optName, price: optPrice });
+                        }
+                    }
+                });
+                if (options.length === 0) {
+                    alert("Invalid options format! Use: Option1:Price1, Option2:Price2");
+                    return;
+                }
+            }
+
+            let menu = getMenuItemsFromStore();
+
+            if (itemIdInput) {
+                // EDIT Existing item
+                const index = menu.findIndex(m => m.id === itemIdInput);
+                if (index !== -1) {
+                    menu[index] = {
+                        id: itemIdInput,
+                        name: name,
+                        category: category,
+                        badge: badge,
+                        image: image,
+                        description: description,
+                        price: price,
+                        options: options,
+                        defaultOpt: 0
+                    };
+                    showNotification("Menu item updated successfully!");
+                }
+            } else {
+                // ADD New item
+                const newId = category + "_" + Math.floor(1000 + Math.random() * 9000);
+                menu.push({
+                    id: newId,
+                    name: name,
+                    category: category,
+                    badge: badge,
+                    image: image,
+                    description: description,
+                    price: price,
+                    options: options,
+                    defaultOpt: 0
+                });
+                showNotification("New menu item added successfully!");
+            }
+
+            saveMenuItemsToStore(menu);
+            closeMenuFormDrawer();
+            refreshAllData();
+        }
+
+        // --- SHOW NOTIFICATION ---
+        function showNotification(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.add('active');
+
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        // --- LOGOUT ---
+        function handleLogout() {
+            if (confirm("Are you sure you want to sign out?")) {
+                localStorage.removeItem('cafe_admin_logged');
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+</html>
