@@ -10,6 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase Client SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
         /* DESIGN TOKENS */
@@ -919,6 +921,16 @@
 
     <!-- JAVASCRIPT STATE LOGIC -->
     <script>
+        // --- SUPABASE CONFIGURATION ---
+        const SUPABASE_URL = "YOUR_SUPABASE_URL";
+        const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+        const isSupabaseConfigured = SUPABASE_URL !== "YOUR_SUPABASE_URL" && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+        let supabaseClient = null;
+        if (isSupabaseConfigured) {
+            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+
         // Check Authentication on Page Load
         document.addEventListener('DOMContentLoaded', () => {
             // Check if admin is logged in
@@ -985,9 +997,28 @@
         }
 
         // --- GLOBAL REFRESH DATA ---
-        function refreshAllData() {
-            const bookings = getBookingsFromStore();
-            const menuItems = getMenuItemsFromStore();
+        async function refreshAllData() {
+            let bookings = getBookingsFromStore();
+            let menuItems = getMenuItemsFromStore();
+
+            // If Supabase is configured, fetch live data and sync to localStorage
+            if (isSupabaseConfigured) {
+                try {
+                    const { data: sbBookings, error: bErr } = await supabaseClient.from('bookings').select('*');
+                    if (!bErr && sbBookings) {
+                        bookings = sbBookings;
+                        localStorage.setItem('cafe_aroma_bookings', JSON.stringify(bookings));
+                    }
+                } catch (e) { console.error("Supabase bookings fetch failed, using local cache:", e); }
+
+                try {
+                    const { data: sbMenu, error: mErr } = await supabaseClient.from('menu_items').select('*');
+                    if (!mErr && sbMenu && sbMenu.length > 0) {
+                        menuItems = sbMenu;
+                        localStorage.setItem('cafe_aroma_menu_items', JSON.stringify(menuItems));
+                    }
+                } catch (e) { console.error("Supabase menu fetch failed, using local cache:", e); }
+            }
 
             // Renders
             renderRecentBookings(bookings);
@@ -1136,12 +1167,20 @@
         }
 
         // --- DELETE BOOKING ---
-        function deleteBooking(id) {
+        async function deleteBooking(id) {
             if (confirm(`Are you sure you want to cancel booking ${id}?`)) {
+                // Delete from Supabase if configured
+                if (isSupabaseConfigured) {
+                    try {
+                        const { error } = await supabaseClient.from('bookings').delete().eq('id', id);
+                        if (error) console.error("Supabase delete booking error:", error);
+                    } catch (e) { console.error("Supabase delete booking failed:", e); }
+                }
+                // Also remove from local cache
                 let bookings = getBookingsFromStore();
                 bookings = bookings.filter(b => b.id !== id);
                 saveBookingsToStore(bookings);
-                refreshAllData();
+                await refreshAllData();
                 showNotification("Reservation cancelled successfully!");
             }
         }
@@ -1216,12 +1255,20 @@
         }
 
         // --- DELETE MENU ITEM ---
-        function deleteMenuItem(id) {
+        async function deleteMenuItem(id) {
             if (confirm(`Are you sure you want to remove this item from the menu?`)) {
+                // Delete from Supabase if configured
+                if (isSupabaseConfigured) {
+                    try {
+                        const { error } = await supabaseClient.from('menu_items').delete().eq('id', id);
+                        if (error) console.error("Supabase delete menu item error:", error);
+                    } catch (e) { console.error("Supabase delete menu item failed:", e); }
+                }
+                // Also remove from local cache
                 let menu = getMenuItemsFromStore();
                 menu = menu.filter(m => m.id !== id);
                 saveMenuItemsToStore(menu);
-                refreshAllData();
+                await refreshAllData();
                 showNotification("Menu item deleted successfully!");
             }
         }
@@ -1292,7 +1339,7 @@
         }
 
         // --- SAVE/SUBMIT MENU ITEM ---
-        function handleMenuFormSubmit(event) {
+        async function handleMenuFormSubmit(event) {
             event.preventDefault();
 
             const itemIdInput = document.getElementById('form-item-id').value;
@@ -1334,6 +1381,7 @@
             }
 
             let menu = getMenuItemsFromStore();
+            let savedItemId = itemIdInput;
 
             if (itemIdInput) {
                 // EDIT Existing item
@@ -1355,6 +1403,7 @@
             } else {
                 // ADD New item
                 const newId = category + "_" + Math.floor(1000 + Math.random() * 9000);
+                savedItemId = newId;
                 menu.push({
                     id: newId,
                     name: name,
@@ -1370,8 +1419,20 @@
             }
 
             saveMenuItemsToStore(menu);
+
+            // Sync to Supabase if configured
+            if (isSupabaseConfigured) {
+                const itemToSync = menu.find(m => m.id === savedItemId);
+                if (itemToSync) {
+                    try {
+                        const { error } = await supabaseClient.from('menu_items').upsert(itemToSync);
+                        if (error) console.error("Supabase menu upsert error:", error);
+                    } catch (e) { console.error("Supabase menu sync failed:", e); }
+                }
+            }
+
             closeMenuFormDrawer();
-            refreshAllData();
+            await refreshAllData();
         }
 
         // --- SHOW NOTIFICATION ---

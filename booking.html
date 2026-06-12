@@ -10,6 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase Client SDK CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
         /* DESIGN TOKENS */
@@ -728,6 +730,16 @@
 
     <!-- JAVASCRIPT STATE LOGIC -->
     <script>
+        // --- SUPABASE CONFIGURATION ---
+        const SUPABASE_URL = "YOUR_SUPABASE_URL";
+        const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+        const isSupabaseConfigured = SUPABASE_URL !== "YOUR_SUPABASE_URL" && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+        let supabaseClient = null;
+        if (isSupabaseConfigured) {
+            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+
         // Set minimum date picker to today
         document.addEventListener('DOMContentLoaded', () => {
             const dateInput = document.getElementById('b-date');
@@ -736,7 +748,7 @@
         });
 
         // --- SUBMIT BOOKING ---
-        function handleBookingSubmit(event) {
+        async function handleBookingSubmit(event) {
             event.preventDefault();
 
             // Extract values
@@ -762,6 +774,16 @@
                 notes: notes,
                 timestamp: new Date().toISOString()
             };
+
+            // Save to Supabase if configured
+            if (isSupabaseConfigured) {
+                try {
+                    const { error } = await supabaseClient.from('bookings').insert([booking]);
+                    if (error) throw error;
+                } catch (err) {
+                    console.error("Supabase booking insert failed, falling back to local:", err);
+                }
+            }
 
             // Save to LocalStorage
             let existingBookings = [];

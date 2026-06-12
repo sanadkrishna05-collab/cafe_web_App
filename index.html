@@ -10,6 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- FontAwesome for Premium Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase JS Client SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
         /* CSS RESET & VARIABLES */
@@ -1478,6 +1480,16 @@
 
     <!-- JAVASCRIPT STATE & INTERACTIVITY -->
     <script>
+        // --- SUPABASE CONFIGURATION ---
+        const SUPABASE_URL = "YOUR_SUPABASE_URL";
+        const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+        const isSupabaseConfigured = SUPABASE_URL !== "YOUR_SUPABASE_URL" && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+        let supabaseClient = null;
+        if (isSupabaseConfigured) {
+            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+
         // --- MENU DATABASE ---
         const WRAPS_DATA = [
             {
@@ -1669,18 +1681,33 @@
         });
 
         // --- RENDER MENU GRID ---
-        function renderAllMenuGrids() {
-            // Load from localStorage or fall back to default arrays
+        async function renderAllMenuGrids() {
+            // Load from Supabase if configured
             let menuItems = [];
-            const storedMenu = localStorage.getItem('cafe_aroma_menu_items');
-            if (storedMenu) {
+            if (isSupabaseConfigured) {
                 try {
-                    menuItems = JSON.parse(storedMenu);
-                } catch (e) {
+                    const { data, error } = await supabaseClient.from('menu_items').select('*');
+                    if (error) throw error;
+                    menuItems = data || [];
+                } catch (err) {
+                    console.error("Supabase load failed, using local storage:", err);
                     menuItems = [];
                 }
             }
 
+            // Fallback to localStorage if Supabase has no data or is unconfigured
+            if (menuItems.length === 0) {
+                const storedMenu = localStorage.getItem('cafe_aroma_menu_items');
+                if (storedMenu) {
+                    try {
+                        menuItems = JSON.parse(storedMenu);
+                    } catch (e) {
+                        menuItems = [];
+                    }
+                }
+            }
+
+            // Seeding default catalog
             if (menuItems.length === 0) {
                 menuItems = [
                     ...WRAPS_DATA.map(i => ({...i, category: 'wraps'})),
@@ -1778,31 +1805,44 @@
         }
 
         // --- ADD TO CART HANDLER ---
-        function handleAddToCart(itemId) {
+        async function handleAddToCart(itemId) {
             // Find item in local storage menu items
             let item = null;
-
             let menuItems = [];
-            const storedMenu = localStorage.getItem('cafe_aroma_menu_items');
-            if (storedMenu) {
+
+            if (isSupabaseConfigured) {
                 try {
-                    menuItems = JSON.parse(storedMenu);
-                } catch (e) {
-                    menuItems = [];
+                    const { data, error } = await supabaseClient.from('menu_items').select('*').eq('id', itemId).maybeSingle();
+                    if (!error && data) {
+                        item = data;
+                    }
+                } catch (err) {
+                    console.error("Supabase item fetch error:", err);
                 }
             }
 
-            if (menuItems.length === 0) {
-                menuItems = [
-                    ...WRAPS_DATA.map(i => ({...i, category: 'wraps'})),
-                    ...SANDWICHES_DATA.map(i => ({...i, category: 'sandwiches'})),
-                    ...PLATES_DATA.map(i => ({...i, category: 'plates'})),
-                    ...COMBOS_DATA.map(i => ({...i, category: 'combos'})),
-                    ...FRIES_DATA.map(i => ({...i, category: 'fries'}))
-                ];
+            if (!item) {
+                const storedMenu = localStorage.getItem('cafe_aroma_menu_items');
+                if (storedMenu) {
+                    try {
+                        menuItems = JSON.parse(storedMenu);
+                    } catch (e) {
+                        menuItems = [];
+                    }
+                }
+
+                if (menuItems.length === 0) {
+                    menuItems = [
+                        ...WRAPS_DATA.map(i => ({...i, category: 'wraps'})),
+                        ...SANDWICHES_DATA.map(i => ({...i, category: 'sandwiches'})),
+                        ...PLATES_DATA.map(i => ({...i, category: 'plates'})),
+                        ...COMBOS_DATA.map(i => ({...i, category: 'combos'})),
+                        ...FRIES_DATA.map(i => ({...i, category: 'fries'}))
+                    ];
+                }
+                item = menuItems.find(i => i.id === itemId);
             }
 
-            item = menuItems.find(i => i.id === itemId);
             if (!item) return;
 
             let finalName = item.name;
